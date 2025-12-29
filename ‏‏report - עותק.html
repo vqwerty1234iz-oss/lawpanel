@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future IL lawyer Panel By Yakov</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+:root {
+  --bg-color: #050505;
+  --card-bg: #0a0a0a;
+  --text-main: #f8fafc;
+  --accent: #ffa500;
+  --border: #1a1a1a;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-color);
+  color: var(--text-main);
+  padding: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Navigation Tabs */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+  background: #111;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(255, 165, 0, 0.3);
+}
+
+.tab-content {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shared UI Elements */
+h2 {
+  font-family: 'VT323', monospace;
+  font-size: 2.8rem;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 25px;
+  text-transform: uppercase;
+}
+
+.card {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 30px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+}
+
+textarea, input {
+  background: #000;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea { resize: vertical; }
+
+button.main-btn {
+  width: 100%;
+  padding: 16px;
+  font-family: 'VT323', monospace;
+  font-size: 1.8rem;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 15px;
+  transition: 0.2s;
+}
+
+button.main-btn:hover {
+  background: #ffb732;
+  transform: translateY(-2px);
+}
+
+label {
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  display: block;
+  font-weight: 600;
+}
+
+/* Specific Tool Styles */
+.grid-input { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.full-width { grid-column: span 2; }
+
+#discord-output {
+  font-family: 'Inter', sans-serif;
+  background: #080808;
+  color: #5865F2; /* Discord Blurple tone */
+  border-color: #5865F2;
+  direction: ltr;
+  text-align: left;
+  min-height: 200px;
+}
+
+/* Hours Table */
+.table-container { overflow-x: auto; margin-top: 20px; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; background: #0a0a0a; }
+th { background: #111; color: var(--accent); padding: 15px; text-align: right; border-bottom: 2px solid var(--border); }
+td { padding: 12px 15px; border-bottom: 1px solid var(--border); text-align: right; }
+.status { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.status.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.status.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.status.blue { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.absence-tag { font-size: 0.75rem; background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #94a3b8; margin-right: 5px; }
+
+.calculation-box { background: #050505; color: #888; border: 1px dashed #333; padding: 15px; border-radius: 8px; white-space: pre-wrap; font-family: monospace; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>Future IL lawyer Panel By Yakov</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab(event, 'weekly-report')">דוח שבועי</button>
+    <button class="tab-btn" onclick="openTab(event, 'hours-checker')">בדיקת שעות</button>
+    <button class="tab-btn" onclick="openTab(event, 'bonus-checker')">מחשבון בונוסים</button>
+  </div>
+</header>
+
+<div id="weekly-report" class="tab-content active">
+  <div class="card">
+    <div class="grid-input">
+      <div class="input-group"><label>כמות עובדים</label><input type="text" id="emp-count" placeholder="למשל: 18"></div>
+      <div class="input-group"><label>מנכ"ל</label><input type="text" id="ceo" placeholder="יש + הוא פעיל מאוד"></div>
+      <div class="input-group"><label>ממתינים לתדרוך / אלוויליסט</label><input type="text" id="waiting" placeholder="למשל: 1"></div>
+      <div class="input-group"><label>חיסורים</label><input type="text" id="absent" placeholder="למשל: 0"></div>
+      <div class="input-group"><label>עובדים חדשים</label><input type="text" id="new-emp" placeholder="למשל: 4"></div>
+      <div class="input-group"><label>פרשו / עזבו</label><input type="text" id="left-emp" placeholder="למשל: 2"></div>
+      <div class="input-group full-width"><label>סטטוס עבודה</label><textarea id="status-work" placeholder="תאר את הפעילות השוטפת..."></textarea></div>
+      <div class="input-group full-width"><label>הצעות לשיפור</label><textarea id="suggestions" placeholder="מה כדאי להוסיף או לשנות?"></textarea></div>
+      <div class="input-group full-width"><label>בעיות</label><input type="text" id="problems" value="אין !"></div>
+      <div class="input-group full-width"><label>הערות</label><input type="text" id="notes" value="אין"></div>
+    </div>
+    <button class="main-btn" onclick="generateWeeklyReport()">הפק דוח מעוצב לדיסקורד</button>
+  </div>
+</div>
+
+<div id="hours-checker" class="tab-content">
+  <div class="card">
+    <div id="hours-error-message" style="color: var(--red); text-align: center; margin-bottom: 10px; display: none;">⚠️ פורמט לא תקין! יש לוודא שהעתקת את כל עמודות הפאנל.</div>
+    <label>רשימת עובדים מהפאנל:</label>
+    <textarea id="hours-input" style="height: 120px; direction: ltr;" placeholder="הדבק כאן את רשימת העובדים מהפאנל..."></textarea>
+    
+    <label style="margin-top: 15px;">איידי דיסקורד בחיסור (מופרדים בפסיק או שורה):</label>
+    <textarea id="hours-absence-input" style="height: 60px; direction: ltr;" placeholder="לדוגמה: 123456789, 987654321"></textarea>
+
+    <div style="display: flex; gap: 20px; justify-content: center; margin: 15px 0;">
+      <label style="display: flex; align-items: center; gap: 5px;"><input type="radio" name="goal" id="check8" checked> יעד 8 שעות</label>
+      <label style="display: flex; align-items: center; gap: 5px;"><input type="radio" name="goal" id="check4"> יעד 4 שעות</label>
+    </div>
+    <button class="main-btn" onclick="generateHoursReport()">הפק דוח שעות</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 50px;">סטטוס</th>
+          <th>שם (IC)</th>
+          <th>דיסקורד</th>
+          <th>דרגה</th>
+          <th>שעות שבועיות</th>
+        </tr>
+      </thead>
+      <tbody id="hours-report-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="bonus-checker" class="tab-content">
+  <div class="card">
+    <label>הזן נתוני עובדים ופעולות:</label>
+    <textarea id="bonus-input" style="height: 200px;" placeholder="מאיר&#10;מכירת רכב - 6&#10;חקירות - 4&#10;הכי פעיל"></textarea>
+    <button class="main-btn" onclick="calculateBonuses()">חשב בונוסים והפק דוח</button>
+  </div>
+  
+  <div class="card">
+    <label>פירוט חישובים (לביקורת):</label>
+    <div id="bonus-calculation-details" class="calculation-box">הזן נתונים ולחץ על חשב...</div>
+  </div>
+</div>
+
+<div id="output-section">
+  <h3 style="font-family: 'VT323'; color: var(--accent); margin-right: 10px;">DISCORD READY (להעתקה)</h3>
+  <div class="card">
+    <textarea id="discord-output" readonly></textarea>
+    <button class="main-btn" style="font-size: 1.2rem; margin-top: 10px;" onclick="copyToClipboard()">העתק דוח לדיסקורד</button>
+  </div>
+</div>
+
+<script>
+/* TAB SYSTEM */
+function openTab(evt, tabName) {
+  const contents = document.getElementsByClassName("tab-content");
+  for (let content of contents) content.classList.remove("active");
+  const buttons = document.getElementsByClassName("tab-btn");
+  for (let btn of buttons) btn.classList.remove("active");
+  
+  document.getElementById(tabName).classList.add("active");
+  evt.currentTarget.classList.add("active");
+  
+  // Clear output when switching tabs
+  document.getElementById('discord-output').value = "";
+}
+
+/* 1. WEEKLY REPORT LOGIC */
+function generateWeeklyReport() {
+  const data = {
+    empCount: document.getElementById('emp-count').value,
+    ceo: document.getElementById('ceo').value,
+    waiting: document.getElementById('waiting').value,
+    absent: document.getElementById('absent').value,
+    newEmp: document.getElementById('new-emp').value,
+    leftEmp: document.getElementById('left-emp').value,
+    status: document.getElementById('status-work').value,
+    suggestions: document.getElementById('suggestions').value,
+    problems: document.getElementById('problems').value,
+    notes: document.getElementById('notes').value
+  };
+
+  let report = `# ** __  💼דוח שבועי לשכת עורכי דין💼  __ ** \n\n`;
+  report += `**__מנכל__**: **${data.ceo}**\n\n`;
+  report += `**__עובדים__**: **${data.empCount}**\n\n`;
+  report += `**__ממתינים לתדרוך / אלוויליסט__**: **${data.waiting}**\n\n`;
+  report += `**__חיסורים__**: **${data.absent}**\n\n`;
+  report += `**__עובדים חדשים__**: **${data.newEmp}**\n\n`;
+  report += `**__פרשו / עזבו__**: **${data.leftEmp}**\n\n`;
+  report += `**__סטטוס עבודה__**: ${data.status}\n\n`;
+  report += `**__הצעות__**: ${data.suggestions}\n\n`;
+  report += `**__בעיות__**: ${data.problems}\n\n`;
+  report += `**__הערות__**: ${data.notes}`;
+
+  document.getElementById('discord-output').value = report;
+}
+
+/* 2. HOURS CHECKER LOGIC */
+function parseTimeToHours(text) {
+  if (!text) return 0;
+  let h = text.match(/(\d+)\s*hours?/);
+  let m = text.match(/(\d+)\s*minutes?/);
+  let s = text.match(/(\d+(\.\d+)?)\s*seconds?/);
+  return (h ? parseInt(h[1]) : 0) + (m ? parseInt(m[1]) : 0) / 60 + (s ? parseFloat(s[1]) : 0) / 3600;
+}
+
+function generateHoursReport() {
+  const input = document.getElementById("hours-input").value;
+  const absenceInput = document.getElementById("hours-absence-input").value;
+  const errorEl = document.getElementById("hours-error-message");
+  const tbody = document.getElementById('hours-report-body');
+  const discordOutput = document.getElementById("discord-output");
+  const goal = document.getElementById("check8").checked ? 8 : 4;
+
+  const absenceList = absenceInput.split(/[\n,]+/).map(id => id.trim()).filter(id => id !== "");
+  tbody.innerHTML = '';
+  errorEl.style.display = 'none';
+
+  const lines = input.split("\n");
+  const validLines = lines.filter(line => line.includes("❌") || line.includes("✅"));
+
+  if (validLines.length === 0 && input.trim() !== "") {
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  let groupedData = {};
+  let totalEmployees = 0, countOnly8Plus = 0, countOnly4To8 = 0, countFailBoth = 0, countInAbsence = 0;
+
+  validLines.forEach(line => {
+    const parts = line.split("\t");
+    if (parts.length < 6) return;
+
+    totalEmployees++;
+    const discordId = parts[1].trim();
+    const icName = parts[2].trim();
+    const grade = parts[3].replace("✏️", "").trim();
+    const weekTime = parts[5].trim();
+    const hours = parseTimeToHours(weekTime);
+    
+    const isInAbsence = absenceList.includes(discordId);
+    if (isInAbsence) countInAbsence++;
+
+    if (hours >= 8) countOnly8Plus++;
+    else if (hours >= 4) countOnly4To8++;
+    else countFailBoth++;
+
+    const isPassed = hours >= goal;
+    let statusClass = isInAbsence ? "blue" : (isPassed ? "green" : "red");
+    let statusIcon = isInAbsence ? "🛡️" : (isPassed ? "✅" : "❌");
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class='status ${statusClass}'></span></td>
+                    <td style="font-weight: 600;">${icName} ${isInAbsence ? '<span class="absence-tag">בחיסור</span>' : ''}</td>
+                    <td style="direction: ltr; color: #64748b;">${discordId}</td>
+                    <td>${grade}</td>
+                    <td style="color: var(--accent); font-family: 'VT323'; font-size: 1.2rem; direction: ltr;">${weekTime}</td>`;
+    tbody.appendChild(tr);
+
+    if (!groupedData[grade]) groupedData[grade] = [];
+    let discordLine = `${statusIcon} | <@${discordId}> | ${icName} | ${weekTime}${isInAbsence ? " [בחיסור]" : ""}`;
+    groupedData[grade].push(discordLine);
+  });
+
+  let report = "📊 **דו\"ח שעות שבועי לפי דרגות**\n\n";
+  report += `👥 כמות עובדים כללית: ${totalEmployees}\n✅ עשו מינימום (8 שעות+): ${countOnly8Plus}\n⚠️ עשו חצי מינימום (4-8 שעות): ${countOnly4To8}\n❌ לא עשו בכלל (מתחת ל-4 שעות): ${countFailBoth}\n🛡️ עובדים בחיסור מאושר: ${countInAbsence}\n\n--------------------------------------\n\n`;
+
+  for (const grade in groupedData) {
+    report += `__**${grade} (${groupedData[grade].length})**__\n${groupedData[grade].join("\n")}\n\n`;
+  }
+  discordOutput.value = report;
+}
+
+/* 3. BONUS CALCULATOR LOGIC */
+const BONUS_PRICES = {
+  "מכירת רכב": 40000, "חקירות": 45000, "תביעה": 70000, "משפטים": 120000, "יד 2": 15000, "הכי פעיל": 300000, "עובד חדש": 150000
+};
+
+function calculateBonuses() {
+  const input = document.getElementById("bonus-input").value;
+  const lines = input.split("\n").map(l => l.trim()).filter(l => l !== "");
+  
+  let employees = [];
+  let currentEmp = null;
+
+  lines.forEach(line => {
+    if (line.includes("___")) { currentEmp = null; return; }
+    const isAction = Object.keys(BONUS_PRICES).some(key => line.includes(key)) || line.includes("-");
+    if (isAction && currentEmp) {
+      currentEmp.actions.push(line);
+    } else {
+      currentEmp = { name: line, actions: [] };
+      employees.push(currentEmp);
+    }
+  });
+
+  let totalAll = 0, discordReport = "📊 **בונוסים לשכת עורכי הדין**\n\n", calcDetails = "";
+
+  employees.forEach(emp => {
+    let empSum = 0, reasons = [], empCalcLines = `**${emp.name}**\n`;
+
+    emp.actions.forEach(action => {
+      if (action.includes("הכי פעיל")) {
+        empSum += BONUS_PRICES["הכי פעיל"];
+        reasons.push(action);
+        empCalcLines += `⭐ הכי פעיל: 300,000\n`;
+      } else {
+        for (let key in BONUS_PRICES) {
+          if (action.includes(key)) {
+            const parts = action.split("-");
+            const num = parts[1] ? parseInt(parts[1].trim()) : 0;
+            if (num > 0) {
+              let lineTotal = num * BONUS_PRICES[key];
+              empSum += lineTotal;
+              reasons.push(`${key} (${num})`);
+              empCalcLines += `🔹 ${key}: ${num} × ${BONUS_PRICES[key].toLocaleString()} = ${lineTotal.toLocaleString()}\n`;
+            }
+          }
+        }
+      }
+    });
+
+    if (empSum > 0) {
+      totalAll += empSum;
+      discordReport += `**${emp.name}**\nסיבת הבונוס: ${reasons.join(" + ")}\nסה"כ: ${empSum.toLocaleString()} ₪\n\n`;
+      calcDetails += empCalcLines + `סה"כ ${emp.name}: ${empSum.toLocaleString()} ₪\n\n`;
+    }
+  });
+
+  discordReport += `**סה"כ סכום בונוסים**\n**${totalAll.toLocaleString()} ₪**`;
+  document.getElementById("discord-output").value = discordReport;
+  document.getElementById("bonus-calculation-details").innerText = calcDetails || "אין נתונים לחישוב";
+}
+
+/* CLIPBOARD */
+function copyToClipboard() {
+  const copyText = document.getElementById("discord-output");
+  if (!copyText.value) return;
+  copyText.select();
+  document.execCommand("copy");
+  alert("הדוח הועתק בהצלחה!");
+}
+</script>
+
+</body>
+</html>
